@@ -16,8 +16,8 @@
     This file owns four things and nothing else:
 
       1. Locating the skill roots, and OPTIONALLY dot-sourcing the plugin's
-         `Ensure-AzLogin.ps1` when the suite happens to sit inside the full
-         plugin. Nothing required is loaded this way: the suite owns its Azure
+         `Ensure-AzLogin.ps1` when the suite is installed beside start-chaos.
+         Nothing required is loaded this way: the suite owns its Azure
          transport in chaos-study/scripts/lib/AzCli.ps1, because the published
          packages ship `skills/` alone and a reach outside it resolves to
          nothing.
@@ -48,28 +48,29 @@ function Get-ChaosStudyReferenceRoot { return $ChaosStudyReferenceRoot }
 function Get-ChaosStudyLibDir { return $ChaosStudyLibDir }
 function Get-ChaosStudySkillRoot { return $ChaosStudySkillRoot }
 
-# -- Optional reuse of the plugin's interactive login helper ----------------
+# -- Optional reuse of start-chaos's interactive login helper ----------------
 # The suite is self-contained: its Azure transport lives in AzCli.ps1 inside
 # these skill directories. The one thing worth borrowing when it happens to be
 # there is Ensure-AzLogin, an interactive sign-in helper that would be wrong to
 # reimplement. It is dot-sourced read-only, never edited, and its absence is
-# entirely normal - the sole caller guards on Get-Command before using it.
-$ChaosStudySharedScriptDir = Join-Path $ChaosStudyPluginRoot 'scripts'
+# entirely normal when only the six study skills are installed. If start-chaos
+# is installed, an incomplete helper bundle is an error, not a fallback.
+$ChaosStudyStartChaosRoot = Join-Path $ChaosStudySkillRoot '..' 'start-chaos'
+$ChaosStudySharedScriptDir = Join-Path $ChaosStudyStartChaosRoot 'scripts' 'shared'
 $ChaosStudyLoadedSharedScripts = @()
-foreach ($sharedName in @('Ensure-AzLogin.ps1')) {
-    $sharedPath = Join-Path $ChaosStudySharedScriptDir $sharedName
-    if (Test-Path -LiteralPath $sharedPath) {
-        try {
-            . $sharedPath
-            $ChaosStudyLoadedSharedScripts += $sharedName
-        } catch {
-            [Console]::Error.WriteLine("[chaos-study] WARNING: could not load optional script '$sharedName': $($_.Exception.Message)")
+if (Test-Path -LiteralPath $ChaosStudyStartChaosRoot -PathType Container) {
+    foreach ($sharedName in @('State.ps1', 'Render.ps1', 'Ensure-AzLogin.ps1')) {
+        $sharedPath = Join-Path $ChaosStudySharedScriptDir $sharedName
+        if (-not (Test-Path -LiteralPath $sharedPath -PathType Leaf)) {
+            throw "Incomplete start-chaos skill: required shared helper missing: $sharedPath. Reinstall the complete skill package."
         }
     }
+    . (Join-Path $ChaosStudySharedScriptDir 'Ensure-AzLogin.ps1')
+    $ChaosStudyLoadedSharedScripts += 'Ensure-AzLogin.ps1'
 }
 
 # -- Presentation fallbacks -------------------------------------------------
-# Loaded AFTER the optional plugin scripts above, because those transitively
+# Loaded AFTER the optional start-chaos scripts above, because those transitively
 # bring in the plugin's own renderer when the suite sits inside the full
 # plugin. Render.ps1 defines only what is still missing, so whichever real
 # renderer is present - the CLI host's or the plugin's - always wins, and the

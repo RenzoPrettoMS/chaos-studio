@@ -11,7 +11,7 @@
 
       1. Stage a temp tree that contains the real chaos-impact scripts
          and templates / schema, but replaces
-         root-level `scripts/Invoke-AzRest.ps1` with a stub that serves
+         `start-chaos/scripts/shared/Invoke-AzRest.ps1` with a stub that serves
          fixtures from -FixtureDir based on URI pattern matching.
       2. Invoke `Invoke-ChaosImpact.ps1` as a child `pwsh` process so the
          stubbed Invoke-AzRest is the only one in scope (this avoids the
@@ -61,8 +61,8 @@ $startTime = Get-Date
 # ── Resolve plugin layout ────────────────────────────────
 $skillRoot    = Split-Path (Split-Path $FixtureDir -Parent) -Parent
 $scriptsDir   = Join-Path $skillRoot 'scripts'
-# Root-level scripts/ holds cross-skill utilities (Invoke-AzRest, State, Render, ...).
-$sharedSrc    = Join-Path (Split-Path (Split-Path $skillRoot -Parent) -Parent) 'scripts'
+# Shared utilities ship inside start-chaos so skills-only imports retain them.
+$sharedSrc    = Join-Path (Split-Path $skillRoot -Parent) 'start-chaos/scripts/shared'
 $schemaSrc    = Join-Path $skillRoot 'schema'
 $templatesSrc = Join-Path $skillRoot 'templates'
 
@@ -73,7 +73,7 @@ foreach ($req in @($scriptsDir, $sharedSrc, $FixtureDir)) {
 # ── Stage temp tree ──────────────────────────────────────
 $tempRoot = Join-Path ([System.IO.Path]::GetTempPath()) "chaos-impact-offline-replay-$([guid]::NewGuid())"
 $tempScripts = Join-Path $tempRoot 'skills/chaos-impact/scripts'
-$tempShared  = Join-Path $tempRoot 'scripts'
+$tempShared  = Join-Path $tempRoot 'skills/start-chaos/scripts/shared'
 $tempOut     = if ($OutputDir) { $OutputDir } else { Join-Path $tempRoot 'out' }
 New-Item -ItemType Directory -Path $tempScripts, $tempShared, $tempOut -Force | Out-Null
 

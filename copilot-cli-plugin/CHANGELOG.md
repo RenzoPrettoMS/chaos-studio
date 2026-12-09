@@ -36,6 +36,11 @@ the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 
 ### Fixed
 
+- Skills-only imports now retain all nine shared PowerShell helpers under
+  `start-chaos/scripts/shared/`. Workspace, scenario, impact, and study dependency
+  loading resolves sibling skill paths without reaching outside the imported
+  tree. Legacy plugin-root helper paths forward to the same implementations.
+
 - Restored the `chaos-mcp` server implementation (`chaos_mcp/server.py`,
   `chaos_mcp/monitor.py`): the 0.2.0/0.3.0 releases documented and tested the
   13 MCP tools, but the implementation modules were never committed to the

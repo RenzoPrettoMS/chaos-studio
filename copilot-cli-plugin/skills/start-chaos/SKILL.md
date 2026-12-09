@@ -25,6 +25,11 @@ Both surfaces target `Microsoft.Chaos` `2026-05-01-preview` and use the local
 
 ## How It Works
 
+This skill also carries the canonical shared PowerShell helpers in
+`scripts/shared/`. Install its complete folder alongside `create-workspace`,
+`setup-scenario`, `run-scenario`, `chaos-impact`, and the study skills; skills-only
+hosts must preserve these sibling names and all skill-local files.
+
 All pipeline logic lives in `scripts/Invoke-StartChaos.ps1`. The script handles auth, workspace creation, scenario setup, execution, permission validation/fix, and the final summary card.
 
 The AI orchestrator's **only** job is:

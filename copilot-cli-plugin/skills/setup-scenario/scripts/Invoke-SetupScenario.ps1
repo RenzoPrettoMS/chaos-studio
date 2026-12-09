@@ -14,7 +14,7 @@ param(
     [Parameter()][hashtable]$ParameterValues = @{}      # key-value overrides applied on top of defaults (e.g. @{ duration = 'PT5M' })
 )
 
-$sharedDir = Join-Path (Split-Path (Split-Path (Split-Path $PSScriptRoot))) 'scripts'
+$sharedDir = Join-Path $PSScriptRoot '..' '..' 'start-chaos' 'scripts' 'shared'
 . (Join-Path $sharedDir 'State.ps1')
 . (Join-Path $sharedDir 'Render.ps1')
 . (Join-Path $sharedDir 'Invoke-AzChaos.ps1')

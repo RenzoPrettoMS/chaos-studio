@@ -23,9 +23,9 @@ pip install pytest httpx
 .
 ├── plugin.json                     # Copilot CLI plugin manifest
 ├── agents/                         # Top-level agent definitions
-├── scripts/                        # Shared PowerShell helpers (sourced by skills)
+├── scripts/                        # Compatibility forwarders for existing callers
 ├── skills/
-│   ├── start-chaos/                # Orchestrator skill
+│   ├── start-chaos/                # Orchestrator + canonical scripts/shared/ helpers
 │   ├── create-workspace/
 │   ├── setup-scenario/
 │   ├── run-scenario/
@@ -41,6 +41,7 @@ pip install pytest httpx
 ```bash
 # PowerShell (Pester)
 pwsh -Command "Invoke-Pester ./skills/chaos-impact/tests -CI -Output Detailed"
+pwsh -Command "Invoke-Pester ./skills/start-chaos/tests/Packaging.Tests.ps1 -CI -Output Detailed"
 
 # Python (pytest)
 cd mcp && python -m pytest -q
@@ -62,7 +63,10 @@ minute on a typical laptop.
 - Output objects (`[pscustomobject]@{...}`) — let the caller decide how to
   render. Avoid `Write-Host` in library code; reserve it for the
   user-facing orchestrator.
-- All ARM calls go through `scripts/Invoke-AzRest.ps1` so retry,
+- Shared helpers are canonical under `skills/start-chaos/scripts/shared/`.
+  Keep dependencies inside skill directories so skills-only importers retain
+  them; root `scripts/` files only forward to these implementations.
+- All ARM calls go through `skills/start-chaos/scripts/shared/Invoke-AzRest.ps1` so retry,
   paging, and LRO semantics stay consistent.
 
 ### Python

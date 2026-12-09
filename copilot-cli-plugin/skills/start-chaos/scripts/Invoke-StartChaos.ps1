@@ -41,7 +41,7 @@ param(
 )
 
 # ── Load shared scripts ─────────────────────────────────
-$sharedDir = Join-Path (Split-Path (Split-Path (Split-Path $PSScriptRoot))) 'scripts'
+$sharedDir = Join-Path $PSScriptRoot 'shared'
 . (Join-Path $sharedDir 'State.ps1')
 . (Join-Path $sharedDir 'Render.ps1')
 . (Join-Path $sharedDir 'Ensure-AzLogin.ps1')

@@ -34,6 +34,44 @@ also load them. For GitHub Copilot CLI, install this folder as a plugin (see
 
 ## Installation
 
+### Azure SRE Agent and skills-only importers
+
+Import all 12 directories under `copilot-cli-plugin/skills/`, preserving their
+names and complete contents as sibling skill directories. The nine canonical
+PowerShell helpers live in `start-chaos/scripts/shared/`, so a supported importer
+that copies only skill-local files retains them. `create-workspace`,
+`setup-scenario`, `run-scenario`, and `chaos-impact` depend on that sibling
+`start-chaos` directory; do not install those skills individually without it.
+The six `chaos-study*` skills still support standalone use, and reuse the bundled
+login helper when `start-chaos` is present. An incomplete installed helper bundle
+is an installation error; reinstall the complete package rather than editing
+managed runtime files.
+
+The package path is `copilot-cli-plugin`, its manifest is `plugin.json`, and
+`.github/plugin/marketplace.json` selects it as `startchaos`. The normal source is
+<https://github.com/microsoft/chaos-studio>. For a revision-pinned install, use a
+host-supported branch/ref selector or upload the complete skill-local files from
+an archive of the exact commit. The SRE portal repository-URL installer does not
+accept tree URLs, query/fragment refs, or a feature-branch ref in its direct
+install payload. Do not use a repository-only URL to claim a feature revision
+was installed. The supported `az sre skill create --value` upload API accepts
+`skillContent` and `additionalFiles`; include each `SKILL.md` and every other
+text file recursively in its skill, retaining relative paths and sibling skill
+names. The CLI also supports `--file-path` / `--additional-files`. Replacing an
+existing installation is host-managed; do not modify `runtime-content` manually.
+
+Dependency loading can be checked offline without invoking a skill workflow:
+
+```powershell
+Invoke-Pester ./copilot-cli-plugin/skills/start-chaos/tests/Packaging.Tests.ps1 -CI -Output Detailed
+```
+
+Successful packaging checks do not establish Azure CLI authentication, resource
+permissions, or readiness to run write workflows. No install or packaging check
+requires provisioning resources or running faults.
+
+### GitHub Copilot CLI
+
 These steps install the plugin into GitHub Copilot CLI — the alternative to
 loading the skills into Azure SRE Agent.
 
